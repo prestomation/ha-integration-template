@@ -193,6 +193,7 @@ export function confirmDestructive(spec: ConfirmSpec): ConfirmHandle {
   const buttons = [cancel, confirm];
   const onKey = (e: KeyboardEvent): void => {
     if (e.key === 'Escape') {
+      e.preventDefault();
       e.stopImmediatePropagation();
       answerNo();
       return;

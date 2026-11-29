@@ -51,6 +51,16 @@ describe('the destructive-action scanner', () => {
     expect(violations.map((v) => v.callee)).toEqual(['deleteItem', 'removeAll']);
   });
 
+  it('finds a named arrow function with an expression body in any file', () => {
+    const { violations } = scan(
+      file(`
+        const _removeRow = (id) => this._api.remove(id);
+        function wire() { _removeRow(1); }
+      `),
+    );
+    expect(violations.map((v) => v.key)).toEqual(['panel-x.ts::wire::_removeRow']);
+  });
+
   it('flags the panel method of a delete button', () => {
     const { violations } = scan(
       file(`
@@ -150,6 +160,11 @@ describe('the string-command check', () => {
     expect(stringCommands(panel(`x('example_integration/clearance')`))).toEqual([]);
     expect(stringCommands(panel(`x('example_integration/add')`))).toEqual([]);
     expect(stringCommands(panel(`x('example_integration', 'add_item')`))).toEqual([]);
+  });
+
+  it('ignores a name in a comment', () => {
+    expect(stringCommands(panel(`// 'example_integration/delete'\n/* "example_integration/remove" */`))).toEqual([]);
+    expect(stringCommands(panel(`// note\nx('example_integration/delete')`))).toEqual(['panel.ts']);
   });
 
   it('reads another domain after a rename', () => {

@@ -6,7 +6,7 @@ implements:
   - custom_components/example_integration/card.py
   - custom_components/example_integration/frontend/src/**/*.ts
 related: [architecture, events-api]
-source_hash: 5c8d1e1a5bf1
+source_hash: b074a747bf9a
 ---
 
 # Frontend

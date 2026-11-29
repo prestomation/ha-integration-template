@@ -141,6 +141,13 @@ describe('confirmDestructive', () => {
     expect(later).not.toHaveBeenCalled();
   });
 
+  it('prevents the browser default of Escape', () => {
+    confirmDestructive(spec());
+    const e = new KeyboardEvent('keydown', { key: 'Escape', cancelable: true });
+    document.dispatchEvent(e);
+    expect(e.defaultPrevented).toBe(true);
+  });
+
   it('lets other keys through', () => {
     const s = spec();
     confirmDestructive(s);

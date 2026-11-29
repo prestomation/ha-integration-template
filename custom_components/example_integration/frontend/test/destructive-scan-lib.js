@@ -173,6 +173,11 @@ export function scan(files, allow = {}) {
   const defined = new Set(EXTRA_NAMES);
   for (const [file, code] of blanked) {
     for (const f of functionsOf(code)) if (isDestructive(f.name)) defined.add(f.name);
+    // A named arrow function with an expression body has no `{` for `functionsOf` to
+    // find, but a call of it is still a call of a destructive function.
+    for (const m of code.matchAll(/\b(?:const|let)\s+(\w+)\s*(?::[^=]+)?=\s*(?:async\s*)?(?:\([^)]*\)|\w+)\s*(?::[^=]+?)?=>/g)) {
+      if (isDestructive(m[1])) defined.add(m[1]);
+    }
     if (file === 'api.ts') {
       for (const m of code.matchAll(/export\s+(?:async\s+)?function\s+(\w+)/g)) {
         if (isDestructive(m[1])) defined.add(m[1]);
@@ -237,8 +242,17 @@ export function stringCommands(files, domain = 'example_integration') {
   const service = new RegExp(
     `['"\`]${domain}['"\`]\\s*,\\s*['"\`](?:${words})(?![a-z])`,
   );
+  // A match counts only when its opening quote survives `blank`, so a name in a comment
+  // is not one.
+  const inCode = (f, re) => {
+    const code = blank(f.source);
+    const all = new RegExp(re.source, 'g');
+    let m;
+    while ((m = all.exec(f.source))) if (code[m.index] === f.source[m.index]) return true;
+    return false;
+  };
   return files
     .filter((f) => f.name !== 'api.ts' && !TYPE_ONLY.includes(f.name))
-    .filter((f) => command.test(f.source) || service.test(f.source))
+    .filter((f) => inCode(f, command) || inCode(f, service))
     .map((f) => f.name);
 }
