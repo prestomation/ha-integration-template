@@ -5,9 +5,10 @@
  * and a panel re-render does not remove it. The scrim defines its own `--ex-confirm-*`
  * tokens from the Home Assistant theme variables, and every rule reads those tokens.
  *
- * The module holds no panel state. The caller owns the focus return. This module owns
- * the markup, the keyboard rules and the safe default: Cancel has the keyboard, Escape
- * and a tap outside cancel, and Tab stays inside.
+ * The module holds no panel state. It owns the markup, the keyboard rules and the safe
+ * default: Cancel has the keyboard, Escape and a tap outside cancel, and Tab stays
+ * inside. On cancel, the focus goes back to the element that had it before the dialog
+ * opened, if that element is still on the page.
  */
 
 import { t } from './i18n';
@@ -22,7 +23,9 @@ export interface ConfirmSpec {
   confirmLabel: string;
   /** Runs after the user selects the confirm button. */
   onConfirm: () => void;
-  /** Runs after Cancel, Escape or a tap outside. The dialog is already closed. */
+  /** Runs after Cancel, Escape or a tap outside. The dialog is already closed, and the
+   *  focus is already back on the opener,
+   *  if the opener is still on the page. */
   onCancel?: () => void;
 }
 
@@ -173,8 +176,11 @@ export function confirmDestructive(spec: ConfirmSpec): ConfirmHandle {
   };
   const handle: ConfirmHandle = { close };
 
+  const opener = document.activeElement as HTMLElement | null;
   const answerNo = (): void => {
     close();
+    // A confirm re-renders the page, so only a cancel returns the focus.
+    if (opener?.isConnected) opener.focus();
     spec.onCancel?.();
   };
   const answerYes = (): void => {
@@ -193,6 +199,7 @@ export function confirmDestructive(spec: ConfirmSpec): ConfirmHandle {
     }
     if (e.key !== 'Tab') return;
     e.preventDefault();
+    e.stopImmediatePropagation();
     const at = buttons.indexOf(document.activeElement as HTMLButtonElement);
     const step = e.shiftKey ? -1 : 1;
     const next = at < 0 ? (e.shiftKey ? buttons.length - 1 : 0) : at + step;

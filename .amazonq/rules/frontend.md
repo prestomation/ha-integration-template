@@ -63,7 +63,8 @@ How the panel and the card work is in [frontend](../../docs/design/frontend.md).
 - The dialog is an `alertdialog` with `aria-describedby`. Cancel holds the keyboard, Tab
   stays inside, and Escape and a tap outside cancel. Style it only with `--ex-confirm-*`
   tokens, because it sits on `document.body`, outside the panel. Close it when the panel
-  disconnects. Return the focus to the button that opened it on cancel.
+  disconnects. The dialog returns the focus to its opener on cancel.
+  A panel that re-renders also sets the focus in `onCancel`, because it can replace the opener.
 - `destructive-scan-parity.test.js` fails on a call of a delete, remove, clear, purge or
   discard function outside `confirmDestructive`. An exception needs an `ALLOW` entry with a
   reason. It also fails on a command or service name of that kind outside `api.ts`: call

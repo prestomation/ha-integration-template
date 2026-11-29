@@ -71,6 +71,40 @@ describe('confirmDestructive', () => {
     }
   });
 
+  it('returns the focus to the opener on cancel, and not on confirm', () => {
+    const opener = document.createElement('button');
+    document.body.appendChild(opener);
+    opener.focus();
+    confirmDestructive(spec());
+    expect(document.activeElement.id).toBe('ex-confirm-cancel');
+    key('Escape');
+    expect(document.activeElement).toBe(opener);
+
+    confirmDestructive(spec());
+    document.getElementById('ex-confirm-ok').click();
+    expect(document.activeElement).not.toBe(opener);
+  });
+
+  it('does not fail when the opener left the page', () => {
+    const opener = document.createElement('button');
+    document.body.appendChild(opener);
+    opener.focus();
+    const s = spec();
+    confirmDestructive(s);
+    opener.remove();
+    key('Escape');
+    expect(s.onCancel).toHaveBeenCalledTimes(1);
+  });
+
+  it('keeps Tab from reaching a listener that the page added after it', () => {
+    confirmDestructive(spec());
+    const later = vi.fn();
+    document.addEventListener('keydown', later);
+    key('Tab');
+    document.removeEventListener('keydown', later);
+    expect(later).not.toHaveBeenCalled();
+  });
+
   it('does not cancel on a tap inside the dialog', () => {
     const s = spec();
     confirmDestructive(s);

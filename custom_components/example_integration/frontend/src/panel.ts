@@ -234,6 +234,7 @@ export class ExamplePanel extends HTMLElement {
         title: t('confirm.delete_title', { name: item.name }),
         confirmLabel: t('confirm.delete_item'),
         onConfirm: () => void this._delete(item.id),
+        // The panel re-renders on an event and can replace the opener, so ask again.
         onCancel: () => this.querySelector<HTMLElement>('#del-btn')?.focus(),
       }),
     );

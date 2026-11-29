@@ -39,6 +39,18 @@ describe('the destructive-action scanner', () => {
     expect(violations.map((v) => v.callee)).toEqual(['remove', 'discard']);
   });
 
+  it('finds an exported arrow function of api.ts, with an expression body too', () => {
+    const { violations } = scan([
+      {
+        name: 'api.ts',
+        source: 'export const deleteItem = (h, id) => h.callWS({ id });\n' +
+          'export const removeAll = async (h): Promise<void> => { await h.callWS({}); };',
+      },
+      ...file(`function wire(h) { deleteItem(h, 1); removeAll(h); }`),
+    ]);
+    expect(violations.map((v) => v.callee)).toEqual(['deleteItem', 'removeAll']);
+  });
+
   it('flags the panel method of a delete button', () => {
     const { violations } = scan(
       file(`

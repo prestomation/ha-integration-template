@@ -177,6 +177,10 @@ export function scan(files, allow = {}) {
       for (const m of code.matchAll(/export\s+(?:async\s+)?function\s+(\w+)/g)) {
         if (isDestructive(m[1])) defined.add(m[1]);
       }
+      // An exported arrow function, with a block body or an expression body.
+      for (const m of code.matchAll(/export\s+const\s+(\w+)\s*(?::[^=]+)?=\s*(?:async\s*)?(?:\([^)]*\)|\w+)\s*(?::[^=]+?)?=>/g)) {
+        if (isDestructive(m[1])) defined.add(m[1]);
+      }
     }
   }
   for (const { name: file, source } of files) {
