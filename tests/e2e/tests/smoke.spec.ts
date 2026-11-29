@@ -42,6 +42,40 @@ test.describe('Example Integration panel — deep linking & Back', () => {
   });
 });
 
+test.describe('Example Integration panel — delete asks first', () => {
+  test('Cancel and Escape keep the item, and the confirm button deletes it', async ({ page }) => {
+    await openPanel(page);
+    await addItem(page, 'Confirm target', 5);
+    const panel = page.locator('example-panel').first();
+    await panel.locator('.detail-open', { hasText: 'Confirm target' }).first().click();
+    const dialog = page.getByRole('alertdialog');
+
+    // Cancel keeps the item.
+    await panel.locator('#del-btn').click();
+    await expect(dialog).toBeVisible();
+    await expect(dialog).toContainText('Delete "Confirm target"?');
+    await expect(page.locator('#ex-confirm-cancel')).toBeFocused();
+    await page.locator('#ex-confirm-cancel').click();
+    await expect(dialog).toHaveCount(0);
+    await expect(panel.locator('#ex-edit-form')).toBeVisible();
+
+    // Escape keeps the item, and the focus returns to the Delete button.
+    await panel.locator('#del-btn').click();
+    await expect(dialog).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(dialog).toHaveCount(0);
+    await expect(panel.locator('#del-btn')).toBeFocused();
+    await expect(panel.locator('#ex-edit-form')).toBeVisible();
+
+    // The confirm button deletes the item and leaves the detail page.
+    await panel.locator('#del-btn').click();
+    await page.locator('#ex-confirm-ok').click();
+    await expect(dialog).toHaveCount(0);
+    await expect(panel.locator('#add-btn')).toBeVisible();
+    await expect(panel.locator('.ex-row', { hasText: 'Confirm target' })).toHaveCount(0);
+  });
+});
+
 test.describe('Example Integration — dashboard card', () => {
   test('the custom card renders on the dashboard', async ({ page }) => {
     const card = await openCard(page);
@@ -63,6 +97,19 @@ test.describe('Example Integration — phone width', () => {
     // The right edge of each control is inside the viewport: nothing needs a sideways scroll.
     expect(add!.x + add!.width).toBeLessThanOrEqual(PHONE.width);
     expect(row!.x + row!.width).toBeLessThanOrEqual(PHONE.width);
+  });
+
+  test('the delete dialog fits inside the phone viewport', async ({ page }) => {
+    await openPanel(page);
+    await addItem(page, 'Phone confirm', 6);
+    const panel = page.locator('example-panel').first();
+    await panel.locator('.detail-open', { hasText: 'Phone confirm' }).first().click();
+    await panel.locator('#del-btn').click();
+    const modal = await page.locator('.ex-confirm-modal').boundingBox();
+    expect(modal, 'the dialog renders').not.toBeNull();
+    expect(modal!.x).toBeGreaterThanOrEqual(0);
+    expect(modal!.x + modal!.width).toBeLessThanOrEqual(PHONE.width);
+    await page.keyboard.press('Escape');
   });
 
   test('the card renders inside the phone viewport', async ({ page }) => {

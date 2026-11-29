@@ -6,7 +6,7 @@ implements:
   - custom_components/example_integration/card.py
   - custom_components/example_integration/frontend/src/**/*.ts
 related: [architecture, events-api]
-source_hash: dff645e58237
+source_hash: 625a6db5b864
 ---
 
 # Frontend
@@ -59,6 +59,7 @@ both module URLs.
 |---|---|
 | `index.ts`, `card-index.ts` | Define the custom elements. `card-index.ts` also adds the card to `window.customCards`. |
 | `panel.ts` | The `ExamplePanel` element: route, data load, list, detail, add and edit forms. |
+| `confirm-dialog.ts` | `confirmDestructive`, the one dialog that asks before an action loses data. |
 | `card.ts` | The `ExampleCard` element and its title-only editor. |
 | `api.ts` | `ExampleApi`, a thin client for the websocket commands. |
 | `utils.ts` | `escapeHTML`, `parseRoute`, `buildPath` and `formatDate`. Pure. |
@@ -78,6 +79,14 @@ is not in the list shows the gone page.
 The panel loads the item list when it first gets `hass`, and loads it again after each of
 its own writes. The card loads the list and subscribes to the 3 item events, so it shows
 a change from any surface. It ends the subscriptions when it leaves the page.
+
+### Destructive actions
+
+An action that loses data asks first. The delete button on the detail page calls
+`confirmDestructive` with the item's name in the title, and the delete runs only in
+`onConfirm`. The dialog is on `document.body`, so a re-render of the panel does not remove
+it. Cancel, Escape and a tap outside close it with no change. A scan test fails when a
+delete call sits outside the dialog ([frontend rules](../../.amazonq/rules/frontend.md)).
 
 ### Text
 
