@@ -19,8 +19,8 @@ The value is an integer from -1,000,000 to 1,000,000. The name must not be empty
 1. Select the item in the list. The detail page opens.
 2. Change the name or the value and select **Save**, or select **Delete**.
 3. After **Delete**, the panel asks you to confirm. Select **Delete item** to delete the
-   item. Select **Cancel**, press Escape, or tap outside the dialog to keep it. You cannot
-   undo a delete.
+   item. To keep it, select **Cancel**. Escape and a tap outside the dialog also keep it.
+   You cannot undo a delete.
 
 ![The detail page of an item](../../images/panel-detail.png)
 
