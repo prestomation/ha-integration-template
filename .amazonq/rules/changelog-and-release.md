@@ -63,6 +63,28 @@ feature PR must follow so that its work ships.
   repository, so the keyword fills the issue's Development panel and closes nothing. The
   release that ships the fix closes the issue.
 
+### The Docs trailer
+
+- **Each bullet with `Fixes #N` ends with 1 `Docs:` line.** It is an indented line of the
+  bullet. It names the guide pages of the change, separated by commas, or `none`:
+
+  ```markdown
+  - **Item notes.** An item has a note that the panel and the card show. (Fixes #12)
+    Docs: docs/guide/start/panel.md, docs/guide/views/dashboard-card.md
+  ```
+
+- Write `Docs: none` if no guide page covers the change. A missing line is an error,
+  and is never read as `none`. Do not mix `none` with a page.
+- Each page is a path `docs/guide/<group>/<page>.md` that is in git. The path has no
+  `..` part and no leading `/`.
+- The issue comment links each page on the rendered site. A stable links the live site,
+  and a beta links the prerelease build under `next/`. The quoted summary leaves the
+  `Docs:` line out. The release body keeps it.
+- `ci/release-issues.py --check-docs` checks the top section in `lint.yml`'s
+  `changelog-release-gap` job. `docs-preview.yml` runs it again with `--site-dir`, so
+  each page must also be a page of the built site. A `Docs:` line in a code fence does
+  not count, like a `Fixes #N` there.
+
 ## Stable sections
 
 - A stable `## [X.Y.Z]` section describes the changes since the last **stable**, for a
