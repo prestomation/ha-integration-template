@@ -84,6 +84,8 @@ feature PR must follow so that its work ships.
   `changelog-release-gap` job. `docs-preview.yml` runs it again with `--site-dir`, so
   each page must also be a page of the built site. A `Docs:` line in a code fence does
   not count, like a `Fixes #N` there.
+- Put the `Docs:` line before any nested bullet of the entry. A nested bullet is its own
+  entry, so a `Docs:` line after it belongs to the nested bullet.
 
 ## Stable sections
 

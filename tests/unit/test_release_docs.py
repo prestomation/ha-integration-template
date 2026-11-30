@@ -512,7 +512,7 @@ class TestCommandLine:
             "(Fixes #4)\n\n**Docs for this change:**\n\n"
             f"- [The panel]({NEXT}docs/guide/panel)\n\nTo try",
         )
-        # One line of JSON, so the workflow can write it to $GITHUB_OUTPUT.
+        # One line of JSON, so the file is a clean input for the next step.
         assert result.stdout.count("\n") == 1
 
     def test_other_modes_need_a_version(self):
