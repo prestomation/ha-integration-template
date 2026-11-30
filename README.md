@@ -217,6 +217,7 @@ The workflow and the conventions behind them are in [`AGENTS.md`](AGENTS.md) and
 | Guardrail | Where | What it catches |
 |---|---|---|
 | **Issue notices** | `release.yml` (`notify-issues`), `ci/release-issues.py` | A fixed issue that nobody tells. A beta comments on each `(Fixes #N)` issue, a stable comments and closes it, and a CI warning names an issue that a commit fixed and the CHANGELOG forgot. |
+| **Docs trailer** | `lint.yml` (`changelog-release-gap`), `docs-preview.yml`, `ci/release-issues.py --check-docs` | A `(Fixes #N)` bullet in the top CHANGELOG section with no `Docs:` line, or with a page that is not a guide page, not in git or not in the built site. The issue comment links these pages on the rendered site. |
 
 **Nightly, gating nothing:**
 

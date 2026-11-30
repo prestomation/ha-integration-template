@@ -15,11 +15,17 @@ on:
         description: "Version for the dry run (default: the current manifest version)"
         type: string
 
+# The default token is read-only. Only the `publish` job gets `contents: write`. It
+# runs only on a push to main or a dispatch that is not a dry run, and it runs no
+# code from the checkout.
+permissions:
+  contents: read
+
 jobs:
   release:
     runs-on: ubuntu-latest
     permissions:
-      contents: write
+      contents: read
     outputs:
       version: ${{ steps.check.outputs.version }}
       prerelease: ${{ steps.check.outputs.prerelease }}
@@ -91,16 +97,9 @@ jobs:
 
       - name: Extract changelog section
         if: steps.check.outputs.release == 'true'
-        id: changelog
         env:
           VERSION: ${{ steps.check.outputs.version }}
-        run: |
-          python3 ci/release-issues.py --version "$VERSION" --notes > release_notes.txt
-          {
-            echo 'notes<<RELEASE_NOTES_EOF'
-            cat release_notes.txt
-            echo 'RELEASE_NOTES_EOF'
-          } >> "$GITHUB_OUTPUT"
+        run: python3 ci/release-issues.py --version "$VERSION" --notes > release_notes.txt
 
       - uses: actions/setup-node@v7
         if: steps.check.outputs.release == 'true'
@@ -128,10 +127,40 @@ jobs:
           fi
           echo "example_integration.zip exists ($(du -h example_integration.zip | cut -f1))"
 
-      - name: Create and push tag
+      # The publish job runs no build step. It gets the zip and the notes from here.
+      - name: Upload the release files
         if: steps.check.outputs.release == 'true' && steps.publish.outputs.publish == 'true'
+        uses: actions/upload-artifact@v7
+        with:
+          name: release-files
+          path: |
+            example_integration.zip
+            release_notes.txt
+          if-no-files-found: error
+          retention-days: 1
+
+  # The only job with `contents: write`. It tags the commit that `release` built and
+  # attaches the zip that `release` uploaded.
+  publish:
+    needs: release
+    if: >-
+      needs.release.outputs.release == 'true' &&
+      needs.release.outputs.publish == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Download the release files
+        uses: actions/download-artifact@v8
+        with:
+          name: release-files
+          path: release-files
+
+      - name: Create and push tag
         env:
-          VERSION: ${{ steps.check.outputs.version }}
+          VERSION: ${{ needs.release.outputs.version }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
@@ -139,15 +168,14 @@ jobs:
           git push origin "v${VERSION}"
 
       - name: Create GitHub Release
-        if: steps.check.outputs.release == 'true' && steps.publish.outputs.publish == 'true'
-        uses: softprops/action-gh-release@8a0cd651e5b2365bd640854a3fa5dfc70e4875f3 # v3
+        uses: softprops/action-gh-release@8a0cd651e5b2365bd640854a3fa5dfc70e4875f3 # v3.0.4
         with:
-          tag_name: "v${{ steps.check.outputs.version }}"
-          name: "v${{ steps.check.outputs.version }}"
-          body: ${{ steps.changelog.outputs.notes }}
+          tag_name: "v${{ needs.release.outputs.version }}"
+          name: "v${{ needs.release.outputs.version }}"
+          body_path: release-files/release_notes.txt
           draft: false
-          prerelease: ${{ steps.check.outputs.prerelease == 'true' }}
-          files: example_integration.zip
+          prerelease: ${{ needs.release.outputs.prerelease == 'true' }}
+          files: release-files/example_integration.zip
 
   # Deploy the docs site once a *stable* release has been cut. We call the deploy
   # workflow directly (workflow_call) rather than relying on a `release: [released]`
@@ -155,11 +183,10 @@ jobs:
   # never start a workflow run. Pinned to the freshly created tag so the live site
   # tracks the released commit, never unreleased main HEAD.
   deploy-docs:
-    needs: release
+    needs: [release, publish]
     if: >-
-      needs.release.outputs.release == 'true' &&
-      needs.release.outputs.prerelease == 'false' &&
-      needs.release.outputs.publish == 'true'
+      needs.publish.result == 'success' &&
+      needs.release.outputs.prerelease == 'false'
     permissions:
       contents: write
     uses: ./.github/workflows/docs-deploy.yml
@@ -176,15 +203,17 @@ jobs:
   # created by this workflow's GITHUB_TOKEN, so an `on: release` listener would never
   # start a run.
   notify-issues:
-    needs: release
+    needs: [release, publish]
+    # `publish` is skipped on a dry run, so `!cancelled()` keeps this job alive then.
     if: >-
+      !cancelled() &&
+      needs.release.result == 'success' &&
       github.event_name != 'pull_request' &&
-      (inputs.notify_dry_run ||
-       (needs.release.outputs.release == 'true' && needs.release.outputs.publish == 'true'))
+      (inputs.notify_dry_run || needs.publish.result == 'success')
     runs-on: ubuntu-latest
     permissions:
       contents: read
-      # Scoped to this job alone — the build above stays contents-only.
+      # Scoped to this job alone. The build job above stays read-only.
       issues: write
     steps:
       - uses: actions/checkout@v7
@@ -248,11 +277,26 @@ jobs:
         id: collect
         env:
           VERSION: ${{ steps.target.outputs.version }}
+          PRERELEASE: ${{ steps.target.outputs.prerelease }}
           REF: ${{ steps.target.outputs.ref }}
+          OWNER: ${{ github.repository_owner }}
+          REPO: ${{ github.event.repository.name }}
+          SERVER: ${{ github.server_url }}
         run: |
-          ISSUES=$(python3 ci/release-issues.py --version "$VERSION" --changelog /tmp/changelog.md --json)
-          echo "issues=$ISSUES" >> "$GITHUB_OUTPUT"
-          echo "Changelog references: $ISSUES"
+          # The docs links go to the rendered site. A stable links the live site. A
+          # beta links the prerelease build under next/, because the live site shows
+          # only the last stable. The comment text is built by render_comment() in
+          # ci/release-issues.py, so the unit tests pin the exact text.
+          SITE="https://${OWNER,,}.github.io/${REPO}/"
+          if [ "$PRERELEASE" = "true" ]; then DOCS_BASE="${SITE}next/"; else DOCS_BASE="$SITE"; fi
+          # The bodies go to a file, not to $GITHUB_OUTPUT, so their size has no
+          # output limit. The next step of this job reads the file.
+          python3 ci/release-issues.py --version "$VERSION" \
+            --changelog /tmp/changelog.md --comments --docs-base "$DOCS_BASE" \
+            --prerelease "$PRERELEASE" \
+            --release-url "$SERVER/$OWNER/$REPO/releases/tag/v$VERSION" > /tmp/comments.json
+          echo "Docs links go to $DOCS_BASE"
+          echo "Changelog references: $(cat /tmp/comments.json)"
 
           # Cross-check: an issue referenced by a shipped commit but absent from the
           # changelog section will never be notified and never close. That is the one
@@ -290,7 +334,7 @@ jobs:
       - name: Comment and close
         uses: actions/github-script@v9
         env:
-          ISSUES: ${{ steps.collect.outputs.issues }}
+          COMMENTS_FILE: /tmp/comments.json
           MISSING: ${{ steps.collect.outputs.missing }}
           VERSION: ${{ steps.target.outputs.version }}
           PRERELEASE: ${{ steps.target.outputs.prerelease }}
@@ -300,27 +344,15 @@ jobs:
             const version = process.env.VERSION;
             const isBeta = process.env.PRERELEASE === 'true';
             const dryRun = process.env.DRY_RUN === 'true';
-            const entries = JSON.parse(process.env.ISSUES || '[]');
+            const entries = JSON.parse(require('fs').readFileSync(process.env.COMMENTS_FILE, 'utf8'));
             const missing = JSON.parse(process.env.MISSING || '[]');
 
-            // Re-running the workflow must not post a second time.
+            // Re-running the workflow must not post a second time. Each body starts
+            // with this marker (render_comment in ci/release-issues.py).
             const marker = `<!-- example-release v${version} -->`;
-            const releaseUrl =
-              `${context.serverUrl}/${context.repo.owner}/${context.repo.repo}/releases/tag/v${version}`;
-
-            const body = (summary) => {
-              const quote = summary ? `\n> ${summary}\n` : '';
-              return isBeta
-                ? `${marker}\n**Fixed in Example Integration v${version}**, out now as a beta.\n${quote}\n` +
-                  `To try it before it ships to everyone, turn on **Show beta versions** for ` +
-                  `Example Integration in HACS and update. This issue stays open until the fix reaches ` +
-                  `a stable release.\n\n[Release notes](${releaseUrl})`
-                : `${marker}\n**Shipped in Example Integration v${version}.** Update through HACS to get it.\n${quote}\n` +
-                  `Closing this out. If you still run into it after updating, reopen the issue ` +
-                  `or leave a comment and it'll be picked back up.\n\n[Release notes](${releaseUrl})`;
-            };
 
             const rows = [];
+            const drafts = [];
             for (const entry of entries) {
               const number = entry.number;
               // One bad number must never fail a release that is already published.
@@ -337,18 +369,26 @@ jobs:
                 const comments = await github.paginate(github.rest.issues.listComments, {
                   ...context.repo, issue_number: number, per_page: 100,
                 });
-                if (comments.some((comment) => comment.body && comment.body.includes(marker))) {
+                // Only a marker in a comment from this workflow's bot counts. Another
+                // user who posts the marker text must not stop the notification.
+                if (comments.some((comment) =>
+                  comment.user && comment.user.login === 'github-actions[bot]' &&
+                  comment.body && comment.body.includes(marker))) {
                   rows.push([`#${number}`, 'skipped', `already notified about v${version}`]);
                   continue;
                 }
 
                 if (dryRun) {
                   rows.push([`#${number}`, 'dry run', isBeta ? 'would comment' : 'would comment and close']);
+                  drafts.push([number, entry.body]);
+                  core.startGroup(`Comment for #${number} (dry run)`);
+                  core.info(entry.body);
+                  core.endGroup();
                   continue;
                 }
 
                 await github.rest.issues.createComment({
-                  ...context.repo, issue_number: number, body: body(entry.summary),
+                  ...context.repo, issue_number: number, body: entry.body,
                 });
 
                 if (isBeta) {
@@ -388,5 +428,8 @@ jobs:
               ]);
             } else {
               summary.addRaw('No issue references found in this version\'s changelog section.');
+            }
+            for (const [number, text] of drafts) {
+              summary.addHeading(`Comment for #${number}`, 4).addCodeBlock(text, 'markdown');
             }
             await summary.write();
