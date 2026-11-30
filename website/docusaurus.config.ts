@@ -15,6 +15,12 @@ const baseUrl = process.env.DOCS_BASE_URL ?? `/${projectName}/`;
 // PR previews.
 const docsVersion = process.env.DOCS_VERSION ?? 'dev';
 
+// DOCS_CHANNEL is 'next' for the build of the last release, beta or stable, that
+// docs-deploy.yml publishes under /<repo>/next/. A beta issue comment links it. That
+// build tells search engines not to index it, and shows a bar with a link to the
+// live site of the last stable.
+const isNext = process.env.DOCS_CHANNEL === 'next';
+
 const repoUrl = `https://github.com/${organizationName}/${projectName}`;
 const editUrl = `${repoUrl}/tree/main/website/`;
 
@@ -25,6 +31,7 @@ const config: Config = {
 
   url: `https://${organizationName}.github.io`,
   baseUrl,
+  noIndex: isNext,
 
   organizationName,
   projectName,
@@ -86,6 +93,18 @@ const config: Config = {
 
   themeConfig: {
     image: 'img/logo.svg',
+    ...(isNext
+      ? {
+          announcementBar: {
+            id: 'next-docs',
+            content:
+              `These docs are for the last release, which can be a beta. ` +
+              `The docs of the last stable release are on the ` +
+              `<a href="https://${organizationName}.github.io/${projectName}/">live site</a>.`,
+            isCloseable: false,
+          },
+        }
+      : {}),
     colorMode: {
       defaultMode: 'light',
       respectPrefersColorScheme: true,
