@@ -116,8 +116,9 @@ def build_replacements(domain: str, display: str, prefix: str) -> list[tuple[str
         # Not the plain word "Examples" (a table header, a heading).
         (r"Example(?!s\b)", pascal),
         # Not after a letter, a digit or a hyphen: a third-party name such as
-        # `error-ex-1.3.4.tgz` in a lockfile keeps its `ex-`.
-        (r"(?<![\w-])ex-", f"{prefix}-"),
+        # `error-ex-1.3.4.tgz` in a lockfile keeps its `ex-`. A CSS custom property
+        # (`--ex-confirm-dim`) is the template's own, so a `--` before it is allowed.
+        (r"(?:(?<![\w-])|(?<=--))ex-", f"{prefix}-"),
         (r"(?<![\w-])ex_", f"{prefix}_"),
     ]
 

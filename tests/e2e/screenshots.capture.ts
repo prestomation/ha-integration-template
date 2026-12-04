@@ -31,6 +31,15 @@ test('capture: panel item detail', async ({ page }) => {
   await page.screenshot({ path: `${OUT}/panel-detail.png`, fullPage: false });
 });
 
+test('capture: delete confirmation', async ({ page }) => {
+  await openPanel(page);
+  const panel = page.locator('example-panel').first();
+  await panel.locator('.detail-open').first().click();
+  await panel.locator('#del-btn').click();
+  await page.locator('.ex-confirm-modal').waitFor();
+  await page.screenshot({ path: `${OUT}/panel-delete-confirm.png`, fullPage: false });
+});
+
 test('capture: dashboard card', async ({ page }) => {
   const card = await openCard(page);
   await card.locator('ha-card').first().screenshot({ path: `${OUT}/card.png` });
@@ -48,6 +57,11 @@ test('capture: phone width', async ({ page }) => {
   await panel.locator('.detail-open').first().click();
   await panel.locator('#back-btn').waitFor();
   await page.screenshot({ path: `${OUT}/panel-mobile-detail.png`, fullPage: false });
+
+  await panel.locator('#del-btn').click();
+  await page.locator('.ex-confirm-modal').waitFor();
+  await page.screenshot({ path: `${OUT}/panel-mobile-delete-confirm.png`, fullPage: false });
+  await page.keyboard.press('Escape');
 
   const card = await openCard(page);
   await card.locator('ha-card').first().screenshot({ path: `${OUT}/card-mobile-list.png` });

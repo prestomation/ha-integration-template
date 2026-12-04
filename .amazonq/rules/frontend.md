@@ -53,6 +53,25 @@ How the panel and the card work is in [frontend](../../docs/design/frontend.md).
 - State shown by color has a text equivalent.
 - Do not declare a widget role that you have not implemented.
 
+## Destructive actions
+
+- **An action that loses data or is hard to reverse asks first, through `confirmDestructive`**
+  (`confirm-dialog.ts`). Easy-to-reverse actions ask nothing. There is no undo toast.
+- Put the item's name in the title and the action word in `confirmLabel` ("Delete item").
+  Give a `body` only when it says what is lost, with real counts. The default text is
+  "You cannot undo this action."
+- The dialog is an `alertdialog` with `aria-describedby`. Cancel holds the keyboard, Tab
+  stays inside, and Escape and a tap outside cancel. Style it only with `--ex-confirm-*`
+  tokens, because it sits on `document.body`, outside the panel. Close it when the panel
+  disconnects. The dialog returns the focus to its opener on cancel.
+  A panel that re-renders also sets the focus in `onCancel`, because it can replace the opener.
+- `destructive-scan-parity.test.js` fails on a call of a delete, remove, clear, purge or
+  discard function outside `confirmDestructive`. An exception needs an `ALLOW` entry with a
+  reason. It also fails on a command or service name of that kind outside `api.ts`: call
+  the helper. Add the name of a function that replaces data to `EXTRA_NAMES`.
+- The card never writes, so it never asks. A card that gets an action must use the same
+  dialog. Copy `confirm-dialog.ts`, because an HA custom card cannot share a file.
+
 ## Home Assistant elements
 
 - **Use only HA elements that a custom panel page registers.** Check with
