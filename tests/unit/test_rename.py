@@ -97,3 +97,13 @@ def test_a_third_party_ex_name_keeps_its_ex(tmp_path: Path) -> None:
         '"resolved": "https://registry.npmjs.org/error-ex/-/error-ex-1.3.4.tgz"\n'
         '<div class="dt-row" id="input_text.dt_capture">\n'
     )
+
+
+def test_a_css_custom_property_takes_the_new_prefix(tmp_path: Path) -> None:
+    # `--ex-confirm-dim` is a custom property of the template, so it follows the rename.
+    rename = _load(tmp_path)
+    replacements = rename.build_replacements("demo_thing", "Demo Thing", "dt")
+    text = ".ex-scrim { --ex-dim: red; background: var(--ex-dim); }\n"
+    assert rename.apply_to_text(text, replacements) == (
+        ".dt-scrim { --dt-dim: red; background: var(--dt-dim); }\n"
+    )

@@ -34,6 +34,10 @@ is the single source of truth (see `RELEASE.md`).
   these patterns without stamping a `quality_scale` tier in the manifest (that's
   left to the integration you build on top of it).
 
+### Changed
+- **[Delete confirmation](https://prestomation.github.io/ha-integration-template/docs/guide/panel).**
+  The panel asks before it deletes an item, and the item stays if you cancel.
+
 ### Fixed
 - **HACS release zip.** HACS installs the release zip, so an install has the built panel
   and card bundles.

@@ -202,6 +202,7 @@ The workflow and the conventions behind them are in [`AGENTS.md`](AGENTS.md) and
 | **Mutation testing at 80%** | `mutation.yml` | A test that runs a line without asserting anything that would catch it being wrong. Scoped to the code the branch changed. It also fails a run in which Stryker ran no test. |
 | **Coverage comment** | `pytest_coverage.yml` | Untested new code, shown in review rather than in a report nobody opens. |
 | **Translation parity** | `tests/unit/test_translations_parity.py`, `frontend/test/i18n-parity.test.js` | Missing keys, mismatched `{placeholders}`, and English left in a non-English locale. |
+| **Destructive actions confirmed** | `frontend/test/destructive-scan-parity.test.js` | A delete, remove or replace call in the panel that runs at once, with no confirmation dialog, and a destructive command or service name outside `api.ts`. |
 | **Localized exceptions** | `tests/unit/test_exception_translations.py` | A `raise` a user could see that has no `translation_key` behind it. |
 | **API-surface drift** | `tests/unit/test_api_surface.py` | A service, event, payload field, websocket command, or entity platform added to one registry and forgotten in the others. Parses the component's own source and compares it to `api_surface.py`. |
 | **Generated API reference** | `tests/unit/test_generate_api_docs.py` | A surface in `api_surface.py` that the generated reference page leaves out. |
