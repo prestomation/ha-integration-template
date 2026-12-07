@@ -65,6 +65,13 @@ test('record Example Integration walkthrough', async ({ browser }) => {
     await expect(panel.locator('#back-btn')).toBeVisible();
     await expect(panel.locator('#ex-edit-form')).toBeVisible();
     await page.waitForTimeout(BEAT * 2);
+    // 3b. Delete asks first: show the dialog, then Cancel keeps the item.
+    await panel.locator('#del-btn').click();
+    await expect(page.getByRole('alertdialog')).toBeVisible();
+    await page.waitForTimeout(BEAT * 2);
+    await page.locator('#ex-confirm-cancel').click();
+    await expect(page.getByRole('alertdialog')).toHaveCount(0);
+    await page.waitForTimeout(BEAT);
     await panel.locator('#back-btn').click();
     await expect(panel.locator('#add-btn')).toBeVisible();
     await page.waitForTimeout(BEAT);

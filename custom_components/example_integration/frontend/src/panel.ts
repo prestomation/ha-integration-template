@@ -1,4 +1,5 @@
 import { ExampleApi } from './api';
+import { closeConfirm, confirmDestructive } from './confirm-dialog';
 import { setLanguage, t, tn } from './i18n';
 import type { HomeAssistant, Item, Route } from './types';
 import { buildPath, escapeHTML, formatDate, parseRoute, PanelRoute } from './utils';
@@ -41,6 +42,11 @@ export class ExamplePanel extends HTMLElement {
   }
   get route(): Route | undefined {
     return this._route;
+  }
+
+  disconnectedCallback(): void {
+    // The dialog is on `document.body`, so it does not leave with the panel.
+    closeConfirm();
   }
 
   set narrow(_v: boolean) {
@@ -222,8 +228,15 @@ export class ExamplePanel extends HTMLElement {
     this.querySelector('#back-btn')?.addEventListener('click', () =>
       this._navigate({ view: 'list', detailId: null }, true),
     );
+    // Delete loses the item and there is no undo, so it asks first.
     this.querySelector('#del-btn')?.addEventListener('click', () =>
-      void this._delete(item.id),
+      confirmDestructive({
+        title: t('confirm.delete_title', { name: item.name }),
+        confirmLabel: t('confirm.delete_item'),
+        onConfirm: () => void this._delete(item.id),
+        // The panel re-renders on an event and can replace the opener, so ask again.
+        onCancel: () => this.querySelector<HTMLElement>('#del-btn')?.focus(),
+      }),
     );
     const form = this.querySelector<HTMLFormElement>('#ex-edit-form');
     form?.addEventListener('submit', (e) => {
