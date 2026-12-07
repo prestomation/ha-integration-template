@@ -32,8 +32,9 @@ There is no manual `git tag` step.
    4. Builds `example-panel.js` and `example-card.js` from TypeScript with
       Rollup.
    5. Builds `example_integration.zip` (the HACS asset).
-   6. Pushes tag `vX.Y.Z` and creates the GitHub Release. The body is the changelog
-      section, and `example_integration.zip` is attached.
+   6. The `publish` job, the only job with a write token, pushes tag `vX.Y.Z` and
+      creates the GitHub Release. The body is the changelog section, and
+      `example_integration.zip` is attached. The build job uploads both to it.
    7. Comments on every issue that the section says this version fixes. On a stable
       release, it also closes the issue. See [Issue notifications](#issue-notifications).
 
@@ -89,6 +90,14 @@ CHANGELOG section and finds every `(Fixes #N)`. For each one:
 - **On a stable**, it comments that the fix shipped, quotes the changelog bullet, and
   closes the issue as `completed`.
 
+Each comment has the version, the quoted bullet, a **Docs for this change** list, the
+beta steps on a beta, and a link to the release notes. The list has 1 link for each page
+of the bullet's `Docs:` line
+([the Docs trailer](.amazonq/rules/changelog-and-release.md#the-docs-trailer)). A stable
+links the live site. A beta links the prerelease build at
+`https://prestomation.github.io/ha-integration-template/next/`. If the bullet has `Docs: none`,
+the comment has no list. `render_comment()` in `ci/release-issues.py` writes the text.
+
 How the job behaves:
 
 - **Only `(Fixes #N)` in the changelog notifies an issue.** If you forget it, the issue
@@ -110,7 +119,8 @@ How the job behaves:
 
 Run the workflow manually (Actions → Release → Run workflow). Select **notify_dry_run**
 and set **notify_version** to a past release, for example `0.1.0`. The job finds the
-same issue list and writes the plan to the run summary. It posts and closes nothing. A
+same issue list and writes the plan and the full text of each comment to the run
+summary and the log. It posts and closes nothing. A
 dry run never tags, publishes, or deploys. Only a push to `main`, or a dispatch on
 `main` with **notify_dry_run** cleared, does that.
 
@@ -119,6 +129,9 @@ dry run never tags, publishes, or deploys. Only a push to `main`, or a dispatch 
 ```bash
 python3 ci/release-issues.py --version 0.1.0 --json    # issues it would notify
 python3 ci/release-issues.py --version 0.1.0 --notes   # the release body
+python3 ci/release-issues.py --check-docs              # the Docs lines of the top section
+python3 ci/release-issues.py --version 0.1.0 --comments --prerelease false \
+  --release-url https://github.com/prestomation/ha-integration-template/releases/tag/v0.1.0
 ```
 
 ## Beta and pre-release releases

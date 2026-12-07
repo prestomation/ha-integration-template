@@ -102,6 +102,7 @@ user ([SECURITY.md](../SECURITY.md)).
 | [coordinator-entities](coordinator-entities.md) | The coordinator, the sensor platform and the service device |
 | [events-api](events-api.md) | Services, events, websocket commands and the API surface model |
 | [frontend](frontend.md) | The panel, the card, routing, i18n and the bundle delivery |
+| [release](release.md) | The release job, the issue notices and the `Docs:` links of a comment |
 
 ## Trade-offs
 
