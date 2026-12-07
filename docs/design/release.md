@@ -5,7 +5,7 @@ implements:
   - ci/release-issues.py
   - .github/workflows/release.yml
 related: [architecture]
-source_hash: 25441c54a99d
+source_hash: e77605e42107
 ---
 
 # Release and issue notices
