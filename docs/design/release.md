@@ -4,8 +4,9 @@ summary: How a merge to main tags and publishes a release, and how the release t
 implements:
   - ci/release-issues.py
   - .github/workflows/release.yml
+  - .github/workflows/docs-deploy.yml
 related: [architecture]
-source_hash: e77605e42107
+source_hash: baaa56a51da0
 ---
 
 # Release and issue notices
@@ -42,7 +43,8 @@ section of that version fixes. The steps for a maintainer are in
 |---|---|---|
 | `release` | read | Reads the version, checks the CHANGELOG and `PANEL_VERSION`, builds the zip, uploads the zip and the notes |
 | `publish` | `contents: write` | Pushes the tag and creates the GitHub Release from the uploaded files. It runs no build step |
-| `deploy-docs` | `contents: write` | Calls `docs-deploy.yml` for a stable |
+| `deploy-docs` | `contents: write` | Calls `docs-deploy.yml` with `target: live` for a stable |
+| `deploy-docs-next` | `contents: write` | Calls `docs-deploy.yml` with `target: next` for each release, after `deploy-docs` |
 | `notify-issues` | `issues: write` | Comments, and closes on a stable |
 
 The `publish` step of `release` decides if the run publishes: only a push to `main`, or
@@ -88,8 +90,10 @@ A file has no size limit, as a step output has.
 6. The link to the release notes.
 
 A stable links the live site root. A beta links the prerelease build under `next/`,
-because the live site shows only the last stable. The marker counts only in a comment
-from `github-actions[bot]`.
+because the live site shows only the last stable. `docs-deploy.yml` builds `next/` with
+its own base URL, a `noindex` tag and a bar with a link to the live site. A live deploy
+keeps `next/` and the PR previews, and a next deploy cleans only `next/`. The marker
+counts only in a comment from `github-actions[bot]`.
 
 ### Dry run
 
