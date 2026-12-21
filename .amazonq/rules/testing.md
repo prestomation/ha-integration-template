@@ -65,8 +65,9 @@ Run the cheapest tier first.
   `requirements-test.txt` plainly, so a broken environment does not look like a choice.
 - **A unit test that reads a repo file needs that file in `also_copy`** under
   `[tool.mutmut]`. mutmut runs the suite in a `mutants/` copy that holds only the source
-  and the tests. The fault shows only on a PR that also changes mutable Python. List the
-  directory: mutmut copies a bare file without its parent directory.
+  and the tests. `test_mutation_also_copy.py` runs the unit tier in the same copy and
+  fails when an entry is missing. List the directory: mutmut copies a bare file without
+  its parent directory.
 
 ## Writing a test that can fail
 

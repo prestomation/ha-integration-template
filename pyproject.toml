@@ -41,23 +41,25 @@ source_paths = ["custom_components/example_integration"]
 # unless that file is listed here. `tests/unit/test_ci_check_ha_version.py` and
 # `test_check_changelog_release_gap.py` load their scripts from `ci/` by path (the
 # hyphenated filenames are not importable), and `test_integration_fixture_clean.py`
-# reads the seeded Docker-tier fixture. The trap is that this only breaks a PR that
-# also touches mutable Python — every other PR skips mutmut entirely and never finds
-# out. Directories, not bare files: mutmut `copy2`s a file without creating its
-# parent, and only `copytree`s a directory into place.
+# reads the seeded Docker-tier fixture. mutmut itself runs only
+# on a PR that also touches mutable Python, so `test_mutation_also_copy.py` runs the
+# unit tier in the same copy on every PR. Directories, not bare files: mutmut `copy2`s
+# a file without creating its parent, and only `copytree`s a directory into place.
 # `test_release_issues.py` reads CHANGELOG.md at *import* time (its parametrize
 # enumerates the released versions), and `test_ci_release_publish_gate.py` reads
 # `.github/workflows/release.yml` to run the release workflow's publish decision.
 # `test_generate_api_docs.py` reads `website/scripts/doc-map.mjs` to check the page's
 # front matter against the route it is published at. `test_pure_core.py` reads the
 # design doc's module map and both mutation thresholds, and `test_rename.py` copies
-# `scripts/rename.py`.
+# `scripts/rename.py`. `test_ci_docs_deploy.py` reads `website/docusaurus.config.ts`.
 also_copy = [
     "ci",
     "tests/integration/ha_config",
     "CHANGELOG.md",
     ".github/workflows",
     "website/scripts",
+    # After `website/scripts`, which makes the `website` directory in the copy.
+    "website/docusaurus.config.ts",
     "docs",
     "scripts",
     "stryker.conf.json",
