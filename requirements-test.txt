@@ -19,6 +19,8 @@ ruff==0.17.7
 # (tests/integration), and the two run as separate pytest invocations. The pure
 # unit tier (tests/unit) needs only `pip install pytest PyYAML`.
 pytest-homeassistant-custom-component
+# Version limits for the harness, with the reason for each one.
+-c constraints-test.txt
 
 # Provides the ``hass_frontend`` module that the ``frontend`` dependency imports
 # at setup. Without it the component tier can't set up the config entry (the

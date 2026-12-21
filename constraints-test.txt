@@ -1,0 +1,10 @@
+# Version limits for the test installs only. requirements-test.txt reads this file. The
+# product requirements in manifest.json do not change.
+#
+# habluetooth 10 removed `habluetooth.util.recover_adapter`. The bluetooth fixture of
+# pytest-homeassistant-custom-component patches that name, so each component test gives
+# an error. Remove this limit when a release of that package works with habluetooth 10.
+#
+# Keep the limit here, not as a line in requirements-test.txt. As a direct requirement on
+# Python 3.13, it makes pip go back to a Home Assistant from 2023, and the install fails.
+habluetooth<10
