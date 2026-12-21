@@ -61,9 +61,9 @@ or push.
 - **Read what a soft gate produced.** A `continue-on-error` step is always green.
 - **Always squash merge.**
 - **Run the tests locally before you push.** Never use CI as the test runner.
-  Pure unit tests: `pip install pytest PyYAML`, then `pytest tests/unit`. Run the
-  component tier, `npx vitest run` and `mypy` too
-  ([testing.md](.amazonq/rules/testing.md)). The component tier and the Docker tier
+  Pure unit tests: `pip install pytest PyYAML`, then
+  `bash ci/test-python-unit.sh`. Run the component tier, `npx vitest run` and `mypy`
+  too ([testing.md](.amazonq/rules/testing.md)). The component tier and the Docker tier
   never share a pytest run.
 - **Ask Amazon Q for a review after each push.** Post `/q review {request}` and ask for
   critical feedback on named topics. Triage what comes back.

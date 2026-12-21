@@ -1,6 +1,6 @@
 """Unit tests for scripts/check_ha_log.py.
 
-Run with: python -m pytest tests/unit/test_check_ha_log.py -v
+Run with: python -m pytest tests/unit/test_check_ha_log.py -v -p no:homeassistant
 """
 
 from __future__ import annotations

@@ -76,6 +76,9 @@ only_mutate = [
     "custom_components/example_integration/events.py",
 ]
 pytest_add_cli_args_test_selection = ["tests/unit"]
+# The HA harness plugin loads into every pytest run where it is installed, and its
+# autouse async fixture errors on each unit test. The unit tier turns it off.
+pytest_add_cli_args = ["-p", "no:homeassistant"]
 
 [tool.mutation-gate]
 # Minimum mutation score, in percent, for both languages. The TypeScript side

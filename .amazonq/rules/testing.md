@@ -21,7 +21,9 @@ Run the cheapest tier first.
 | Mutation | the changed code | see [ci-and-ha-versions.md](ci-and-ha-versions.md#mutation-testing) |
 
 - The unit tier needs only `pip install pytest PyYAML`. It tests the pure core, the CI
-  scripts, the docs tool and translation parity.
+  scripts, the docs tool and translation parity. Its runner sets `-p no:homeassistant`,
+  because the harness plugin loads into every pytest run and its autouse async fixture
+  errors on each unit test. Use the same flag for a direct `pytest tests/unit` command.
 - The component tier runs a real Home Assistant through
   `pytest-homeassistant-custom-component`, with real registries and config entries and
   mocked I/O. It covers `config_flow`, setup and unload, the store, the coordinator,

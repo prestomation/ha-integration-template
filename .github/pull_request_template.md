@@ -37,7 +37,7 @@ Fixes #
 
 ## Checklist
 
-- [ ] Tests run locally (`pytest tests/unit`, `bash ci/test-python-component.sh`,
+- [ ] Tests run locally (`bash ci/test-python-unit.sh`, `bash ci/test-python-component.sh`,
       `bash ci/test-frontend.sh`), and `ruff check` and `ruff format --check` pass
 - [ ] `CHANGELOG.md` updated: user-facing changes only, with `(Fixes #N)` for each
       issue this fixes, in a section whose version is not already tagged
