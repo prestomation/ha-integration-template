@@ -93,6 +93,9 @@ Run the cheapest tier first.
 
 ## The seeded fixture
 
+- **The seed turns Marketplace off** with a disabled config entry. Its catalogs cause a long
+  garbage collection in the tests, which the log gate can report as a slow callback
+  (`tests/unit/test_integration_fixture_clean.py`). Keep the entry.
 - The Docker and browser tiers seed a config entry in
   `tests/integration/ha_config/.storage/core.config_entries`, so the integration loads at
   Home Assistant startup. That is what puts the card resource into the served pages. An
