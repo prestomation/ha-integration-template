@@ -1,0 +1,9 @@
+---
+# Project nouns for rule V-03. STE.Personification holds the shared tokens.
+# This file adds only a subject that the shared list does not name.
+extends: existence
+message: "Personification: '%s'. Software does not do this. State what it does or supports."
+level: error
+ignorecase: true
+tokens:
+  - '\bthe coordinator (?:knows|wants|remembers|cares|learns|feels|thinks|decides|refuses|believes)\b'

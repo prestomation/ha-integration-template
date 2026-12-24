@@ -5,6 +5,11 @@ summary: The branch, review, screenshot, walkthrough and documentation gates tha
 
 # PR workflow
 
+The text rules for PR titles, PR bodies, commit messages and review comments are R-01 to
+R-11 in the shared
+[PR guide](https://github.com/prestomation/style-guides/blob/main/oss/pull-requests.md).
+This file sets the PR body layout (R-03) and the process.
+
 ## Branches, checks and merges
 
 - Never push to `main`. Work on a feature branch, open a PR, and squash merge it.
@@ -33,10 +38,10 @@ summary: The branch, review, screenshot, walkthrough and documentation gates tha
   count, disk use) and each change to `admin_only` in `api_surface.py` and to
   `docs/SECURITY.md`. If no surface changes, write "No surface changed".
 - **Ask Amazon Q for a review after each push and when you open the PR.** Post a PR
-  comment `/q review {request}`. Ask for critical, skeptical feedback, most serious
-  first, and name the topics: correctness (edge cases, time zones, error paths),
+  comment `/q review {request}`. Follow R-09: ask for skeptical feedback, most serious
+  first. Name these topics: correctness (edge cases, time zones, error paths),
   maintainability, performance, security, and Home Assistant practice. Fix the valid
-  findings. Reply with a reason to a false positive.
+  findings. Answer a false positive as R-08 says.
 - **Never comment on a GitHub issue.** Issues are where users talk to the maintainer.
   Findings and status go in the PR or in the reply to the person who asked. The PR links
   the issue with `Fixes #N` and the release closes it. PR comments, `/q review` and
@@ -46,8 +51,8 @@ summary: The branch, review, screenshot, walkthrough and documentation gates tha
   (`.claude/skills/preview-comment/SKILL.md`). The maintainer must ask for it in the
   current session. The agent shows the exact final text first, and posts it unchanged
   only after the maintainer approves that text.
-- Commit messages, PR bodies and code comments follow STE, but the CHANGELOG budget and
-  vale do not apply to them.
+- Vale does not check commit messages, PR bodies or code comments. The base rules still
+  apply to them.
 - The PR body follows `.github/pull_request_template.md`. Bug reports and feature
   requests use the forms in `.github/ISSUE_TEMPLATE/`.
 
