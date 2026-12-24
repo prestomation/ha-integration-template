@@ -17,6 +17,20 @@
         "source": "user",
         "unique_id": "example_integration",
         "disabled_by": null
+      },
+      {
+        "entry_id": "marketplace_off_in_the_tests",
+        "version": 1,
+        "minor_version": 1,
+        "domain": "marketplace",
+        "title": "Marketplace",
+        "data": {},
+        "options": {},
+        "pref_disable_new_entities": false,
+        "pref_disable_polling": false,
+        "source": "system",
+        "unique_id": null,
+        "disabled_by": "user"
       }
     ]
   }
