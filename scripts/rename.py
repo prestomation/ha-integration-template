@@ -143,8 +143,12 @@ def apply_to_text(text: str, replacements: list[tuple[str, str]]) -> str:
 
     A new name can look like a placeholder: the domain `ex_lab` has the `ex_` prefix.
     A second pass over the result would rewrite that name again. At each position the
-    first rule in the list that matches wins. No pattern may hold a capture group.
+    first rule in the list that matches wins. The number of the group that matched gives
+    the rule, so a pattern with a capture group of its own is an error.
     """
+    for pattern, _ in replacements:
+        if re.compile(pattern).groups:
+            raise ValueError(f"the pattern {pattern!r} has a capture group")
     combined = "|".join(f"({pattern})" for pattern, _ in replacements)
 
     def new_text(match: re.Match[str]) -> str:

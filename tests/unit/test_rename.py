@@ -13,6 +13,7 @@ import sys
 from pathlib import Path
 
 import pytest
+from asserts import raises_exactly
 
 _SCRIPT = Path(__file__).resolve().parents[2] / "scripts" / "rename.py"
 # The display-name placeholder, built from pieces so that a rename of this repository
@@ -131,3 +132,10 @@ def test_a_new_name_that_looks_like_a_placeholder_is_kept(
     assert rename.apply_to_text(text, replacements) == (
         f"{display}|{domain}|{hyphen}|{hyphen}-card|{prefix}-row"
     )
+
+
+def test_a_pattern_with_a_capture_group_is_an_error(tmp_path: Path) -> None:
+    # The group would shift the group numbers, and a match would get the wrong text.
+    rename = _load(tmp_path)
+    with raises_exactly(ValueError, "the pattern '(a)b' has a capture group"):
+        rename.apply_to_text("ab", [("(a)b", "x"), ("c", "y")])
