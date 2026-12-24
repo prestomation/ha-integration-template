@@ -18,6 +18,8 @@ _SCRIPT = Path(__file__).resolve().parents[2] / "scripts" / "rename.py"
 # The display-name placeholder, built from pieces so that a rename of this repository
 # does not rewrite it here. The renamed script still replaces the placeholder.
 _PLACEHOLDER = "".join(["Exam", "ple Integration"])
+# The CSS and id prefix of the template, for the same reason.
+_EX = "".join(["e", "x"])
 
 
 def _load(root: Path, folder: str = "scripts"):
@@ -89,21 +91,43 @@ def test_a_third_party_ex_name_keeps_its_ex(tmp_path: Path) -> None:
     # `ex_` prefixes change, so `npm ci` still finds each tarball.
     rename = _load(tmp_path)
     replacements = rename.build_replacements("demo_thing", "Demo Thing", "dt")
-    text = (
+    lockfile = (
         '"resolved": "https://registry.npmjs.org/error-ex/-/error-ex-1.3.4.tgz"\n'
-        '<div class="ex-row" id="input_text.ex_capture">\n'
     )
+    text = f'{lockfile}<div class="{_EX}-row" id="input_text.{_EX}_capture">\n'
     assert rename.apply_to_text(text, replacements) == (
-        '"resolved": "https://registry.npmjs.org/error-ex/-/error-ex-1.3.4.tgz"\n'
-        '<div class="dt-row" id="input_text.dt_capture">\n'
+        f'{lockfile}<div class="dt-row" id="input_text.dt_capture">\n'
     )
 
 
 def test_a_css_custom_property_takes_the_new_prefix(tmp_path: Path) -> None:
-    # `--ex-confirm-dim` is a custom property of the template, so it follows the rename.
+    # A custom property with the prefix is the template's own, so it follows the rename.
     rename = _load(tmp_path)
     replacements = rename.build_replacements("demo_thing", "Demo Thing", "dt")
-    text = ".ex-scrim { --ex-dim: red; background: var(--ex-dim); }\n"
+    text = f".{_EX}-scrim {{ --{_EX}-dim: red; background: var(--{_EX}-dim); }}\n"
     assert rename.apply_to_text(text, replacements) == (
         ".dt-scrim { --dt-dim: red; background: var(--dt-dim); }\n"
+    )
+
+
+@pytest.mark.parametrize(
+    ("domain", "display", "prefix"),
+    [
+        (f"{_EX}_lab", "Lab Notes", "el"),
+        (f"{_EX}ample_lab", f"{_PLACEHOLDER} Lab", "el"),
+        ("lab_notes", "Lab Notes", _EX),
+    ],
+)
+def test_a_new_name_that_looks_like_a_placeholder_is_kept(
+    tmp_path: Path, domain: str, display: str, prefix: str
+) -> None:
+    # Each rule reads only the template text. A rule that reads the output of an
+    # earlier rule rewrites the new name again.
+    rename = _load(tmp_path)
+    replacements = rename.build_replacements(domain, display, prefix)
+    snake = _PLACEHOLDER.lower().replace(" ", "_")
+    text = f"{_PLACEHOLDER}|{snake}|{snake.replace('_', '-')}|{_EX}ample-card|{_EX}-row"
+    hyphen = domain.replace("_", "-")
+    assert rename.apply_to_text(text, replacements) == (
+        f"{display}|{domain}|{hyphen}|{hyphen}-card|{prefix}-row"
     )

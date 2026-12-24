@@ -57,3 +57,21 @@ jobs:
 
       - name: Run hassfest
         uses: "home-assistant/actions/hassfest@master"
+
+  # Rename a copy of the template and run the unit tier of the copy. A job of its own:
+  # it runs the full unit tier for each domain. See tests/rename/test_renamed_copy.py.
+  rename:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+
+      - name: Install dependencies
+        run: pip install pytest PyYAML "$(grep '^ruff==' requirements-test.txt)"
+
+      - name: Run the unit tests of a renamed copy
+        run: bash ci/test-python-rename.sh

@@ -14,6 +14,7 @@ Run the cheapest tier first.
 | Tier | Where | Run |
 |---|---|---|
 | Unit (pure core) | `tests/unit` | `bash ci/test-python-unit.sh` |
+| Rename | `tests/rename` | `bash ci/test-python-rename.sh` |
 | Component (in-process HA) | `tests/component` | `bash ci/test-python-component.sh` |
 | Frontend | `tests/frontend`, `frontend/test` | `bash ci/test-frontend.sh` |
 | Integration | `tests/integration` (Docker HA) | `bash ci/test-python-integration.sh` |
@@ -24,6 +25,10 @@ Run the cheapest tier first.
   scripts, the docs tool and translation parity. Its runner sets `-p no:homeassistant`,
   because the harness plugin loads into every pytest run and its autouse async fixture
   errors on each unit test. Use the same flag for a direct `pytest tests/unit` command.
+- The rename tier renames a copy of the repository and runs the unit tier of the copy, for a
+  normal domain and for one that looks like a placeholder. It is not in `tests/unit`, because
+  it would start itself again. **A unit test that needs a placeholder builds it from pieces**,
+  as `tests/unit/test_rename.py` does. The script rewrites a literal placeholder.
 - The component tier runs a real Home Assistant through
   `pytest-homeassistant-custom-component`, with real registries and config entries and
   mocked I/O. It covers `config_flow`, setup and unload, the store, the coordinator,

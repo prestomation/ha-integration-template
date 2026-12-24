@@ -107,7 +107,7 @@ def _default_prefix(domain: str) -> str:
 def build_replacements(domain: str, display: str, prefix: str) -> list[tuple[str, str]]:
     hyphen = domain.replace("_", "-")
     pascal = _pascal(display)
-    # Order matters: longest / most-specific first.
+    # Order matters: longest / most-specific first (see `apply_to_text`).
     return [
         (r"Example Integration", display),
         (r"example_integration", domain),
@@ -139,9 +139,19 @@ def iter_files() -> list[Path]:
 
 
 def apply_to_text(text: str, replacements: list[tuple[str, str]]) -> str:
-    for pattern, repl in replacements:
-        text = re.sub(pattern, repl.replace("\\", r"\\"), text)
-    return text
+    """Replace each placeholder in 1 pass, so no rule reads the output of another.
+
+    A new name can look like a placeholder: the domain `ex_lab` has the `ex_` prefix.
+    A second pass over the result would rewrite that name again. At each position the
+    first rule in the list that matches wins. No pattern may hold a capture group.
+    """
+    combined = "|".join(f"({pattern})" for pattern, _ in replacements)
+
+    def new_text(match: re.Match[str]) -> str:
+        assert match.lastindex is not None
+        return replacements[match.lastindex - 1][1]
+
+    return re.sub(combined, new_text, text)
 
 
 def exit_status(
