@@ -7,4 +7,4 @@
 #
 # Keep the limit here, not as a line in requirements-test.txt. As a direct requirement on
 # Python 3.13, it makes pip go back to a Home Assistant from 2023, and the install fails.
-habluetooth<10
+habluetooth<11
