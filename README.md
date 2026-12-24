@@ -193,7 +193,7 @@ The workflow and the conventions behind them are in [`AGENTS.md`](AGENTS.md) and
 | **ruff** lint + format | `lint.yml` | Style and formatting drift across `custom_components`, `tests`, `ci`, `scripts`. |
 | **mypy**, strict, with Home Assistant installed | `lint.yml` | Type errors against the real HA API, from the 1 list in `requirements-typing.txt`. |
 | **Stale Home Assistant resolve** | `ci/check-ha-version.py` | pip quietly backtracking to a months-old HA when the runner's Python sits below HA's floor. The job stays green while checking an API nobody runs. |
-| **Prose linting** | `lint.yml` (vale) | AI-writing tells and breaks of the house STE rules (`styles/STE/`) in the README, CHANGELOG, `docs/`, and the strings Home Assistant renders. Scoped to the lines a PR touches. |
+| **Prose linting** | `lint.yml` (vale) | AI-writing tells and breaks of the shared STE rules in the README, CHANGELOG, `docs/`, and the strings Home Assistant renders. Scoped to the lines a PR touches. |
 | **Docs audit** | `lint.yml` (`docs-audit`, `ci/docs.py check`) | A design doc that no longer matches its code (source hash drift), a source file that no design doc covers, a doc over its length cap, history in a doc, a broken link, and a reference to a file or function that does not exist. |
 | **CHANGELOG release gap** | `ci/check-changelog-release-gap.py` | An entry folded into a section whose version is already tagged, `manifest.json` and `PANEL_VERSION` that differ, and a top section that no version bump will release. |
 | **The test tiers** | `test.yml`, `integration.yml`, `e2e.yml` | Pure unit, in-process HA component, Docker integration over REST/WS, and Playwright in a real browser at desktop and phone width. |

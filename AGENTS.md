@@ -16,7 +16,7 @@ or push.
 
 | Topic | File |
 |---|---|
-| Writing style (STE100) and glossary | [writing-style.md](.amazonq/rules/writing-style.md) |
+| Writing style (STE100): project layer and glossary | [writing-style.md](.amazonq/rules/writing-style.md) |
 | Branches, reviews, screenshots, walkthrough, user docs | [pr-workflow.md](.amazonq/rules/pr-workflow.md) |
 | CHANGELOG, betas, releases, issues | [changelog-and-release.md](.amazonq/rules/changelog-and-release.md) |
 | Test tiers, test rules, fixtures, translations | [testing.md](.amazonq/rules/testing.md) |
@@ -51,7 +51,9 @@ or push.
 ### Writing
 
 - **All English text follows ASD-STE100.** Docs, strings, comments, PR text and chat
-  replies. Read [writing-style.md](.amazonq/rules/writing-style.md) before you write prose.
+  replies. `Style: prestomation/style-guides`. Read `base/` and `oss/` on `main` at
+  <https://github.com/prestomation/style-guides>, then the project layer in
+  [writing-style.md](.amazonq/rules/writing-style.md), before you write prose.
 
 ### Branches and merges
 
@@ -104,18 +106,19 @@ or push.
 
 ### CHANGELOG and versions
 
-- **Each user-facing change gets 1 bullet of at most 3 sentences**, the lead included.
-- **The bold lead is a 2 to 5 word noun phrase**, with no articles. An `### Added` lead
+- **CHANGELOG text follows the shared rules C-01 to C-11.** The gates below give the IDs.
+- **Each user-facing change gets 1 bullet of at most 3 sentences**, the lead included (C-01).
+- **The bold lead is a 2 to 5 word noun phrase**, with no articles (C-02). An `### Added` lead
   links its guide page by absolute URL: `**[Text](url).**`.
-- **The bullet says what a user gets.** No mechanism, no inventory.
+- **The bullet says what a user gets (C-05).** No mechanism, no inventory.
 - **`(Fixes #N)` goes in the bullet's first paragraph.** It is what notifies and closes
   the issue. A bare `(#N)` does nothing.
 - **A bullet with `Fixes #N` ends with a `Docs:` line**: its guide pages, or `none`.
   `--check-docs` fails a missing line
   ([changelog-and-release.md](.amazonq/rules/changelog-and-release.md#the-docs-trailer)).
-- **Credit an outside contributor** with `(Thanks @user!)`.
+- **Credit an outside contributor** with `(Thanks @user!)` (C-09).
 - **Never add an entry to a section whose version is already tagged.** Bump the version.
-- **A stable section covers everything since the last stable**, with a `### Fixed` list
+- **A stable section covers everything since the last stable** (C-10), with a `### Fixed` list
   of every `(Fixes #N)` since then.
 - **Betas use the next release number.** After `X.Y.0` ships, `main` goes to
   `X.(Y+1).0b1`. Never cut `X.Y.0bN` after `X.Y.0`.

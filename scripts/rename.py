@@ -68,8 +68,8 @@ SKIP_DIRS = {
     "test-results",
     "playwright-report",
     ".auth",
-    # Vale style packages fetched by `vale sync`. Synced dependency, not source.
-    # The house style in styles/STE/ names no placeholder.
+    # Vale style packages fetched by `vale sync`. Synced dependencies, not source.
+    # The local style in styles/Project/ names no placeholder.
     "styles",
     # Local environments, caches and build output.
     ".venv",
