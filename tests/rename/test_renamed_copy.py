@@ -89,7 +89,7 @@ def test_the_unit_tier_passes_after_a_rename(
             "-q",
             "--tb=short",
             "-p",
-            "no:homeassistant",
+            "no:pytest_homeassistant",
             "-p",
             "no:cacheprovider",
         ],

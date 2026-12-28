@@ -6,7 +6,7 @@ auth files needed). Run with ``bash ci/test-python-integration.sh`` after the
 container is up (``bash ci/e2e-up.sh`` brings everything up).
 
 This tier must NOT have pytest-socket installed (the component tier's
-pytest-homeassistant-custom-component pulls it in and blocks real network) — run
+pytest-homeassistant pulls it in and blocks real network) — run
 it in a separate invocation / environment.
 """
 

@@ -21,7 +21,7 @@ packages it installs would otherwise shadow the real integration for the
 component tier, where Home Assistant imports
 ``custom_components.example_integration`` itself and needs the actual
 ``async_setup_entry``. Tests that need a real Home Assistant runtime live under
-``tests/component`` (in-process HA via pytest-homeassistant-custom-component)
+``tests/component`` (in-process HA via pytest-homeassistant)
 and ``tests/integration`` (Docker HA).
 """
 

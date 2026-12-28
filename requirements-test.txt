@@ -13,15 +13,6 @@ PyYAML
 # lint job installs the version pinned here. Raise the pin on purpose, in its own PR.
 ruff==0.17.8
 
-# The component tier (tests/component) runs against a REAL in-process Home
-# Assistant via this harness. It pulls in pytest-socket, which BLOCKS real
-# network access — so it must NOT be installed for the Docker integration tier
-# (tests/integration), and the two run as separate pytest invocations. The pure
-# unit tier (tests/unit) needs only `pip install pytest PyYAML`.
-pytest-homeassistant-custom-component
-# Version limits for the harness, with the reason for each one.
--c constraints-test.txt
-
 # Provides the ``hass_frontend`` module that the ``frontend`` dependency imports
 # at setup. Without it the component tier can't set up the config entry (the
 # integration depends on ``frontend`` for the panel + card). Docker tier doesn't
@@ -31,6 +22,5 @@ home-assistant-frontend
 
 # Fails a component test when integration code blocks the event loop (the autouse
 # fixture in tests/component/conftest.py). Home Assistant gives the same warning at
-# run time as "Detected blocking call". Home Assistant itself comes with the harness
-# above, so this file has no separate `homeassistant` line.
+# run time as "Detected blocking call".
 blockbuster>=1.5.29
