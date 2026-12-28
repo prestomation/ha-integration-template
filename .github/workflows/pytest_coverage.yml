@@ -30,16 +30,19 @@ jobs:
       - name: Checkout Repository
         uses: actions/checkout@v7
 
+      # The component tier installs Home Assistant through its test harness, which needs
+      # the Python floor of Home Assistant.
       - name: Set up Python
         uses: actions/setup-python@v7
         with:
-          python-version: "3.13"
+          python-version: "3.14"
           cache: 'pip'
 
       - name: Install test dependencies
         run: |
           python -m pip install --upgrade pip
           pip install -r requirements-test.txt
+          pip install -r requirements-ha-test.txt
 
       # The unit + component tiers only. The Docker integration tier needs a live
       # container and real sockets, which pytest-socket (pulled in by the HA
@@ -52,11 +55,11 @@ jobs:
       # to find no `async_setup_entry`. `--cov-append` on the second run
       # accumulates into the same `.coverage` the comment action reads.
       #
-      # `-p no:homeassistant`: the harness plugin loads into every pytest run,
+      # `-p no:pytest_homeassistant`: the harness plugin loads into every pytest run,
       # and its autouse async fixture errors on each unit test.
       - name: Run unit tests with coverage
         run: |
-          python -m pytest tests/unit -p no:homeassistant \
+          python -m pytest tests/unit -p no:pytest_homeassistant \
             --cov=custom_components/example_integration --cov-report=
 
       - name: Run component tests with coverage

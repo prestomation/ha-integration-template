@@ -58,7 +58,7 @@ jobs:
         with:
           python-version: "3.13"
 
-      # Deliberately NOT pytest-homeassistant-custom-component: it pulls in
+      # Deliberately NOT pytest-homeassistant: it pulls in
       # pytest-socket, which blocks the real HTTP this tier needs.
       - name: Install integration test deps
         run: pip install pytest requests websockets

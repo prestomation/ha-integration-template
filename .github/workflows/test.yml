@@ -23,13 +23,18 @@ jobs:
           cache: npm
           cache-dependency-path: package-lock.json
 
+      # The component tier installs Home Assistant through its test harness, which needs
+      # the Python floor of Home Assistant.
       - name: Set up Python
         uses: actions/setup-python@v7
         with:
-          python-version: "3.13"
+          python-version: "3.14"
 
       - name: Install dependencies
         run: bash ci/install-deps.sh
+
+      - name: Install the test harness and Home Assistant
+        run: pip install -r requirements-ha-test.txt
 
       - name: Build panel JS
         run: bash ci/build-panel.sh

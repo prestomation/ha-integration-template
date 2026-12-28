@@ -26,7 +26,7 @@ jobs:
         with:
           python-version: "3.13"
 
-      # NOTE: deliberately NOT installing pytest-homeassistant-custom-component
+      # NOTE: deliberately NOT installing pytest-homeassistant
       # here — it pulls in pytest-socket, which blocks the real HTTP this tier
       # needs. Only the lightweight REST deps are installed.
       - name: Install integration test deps

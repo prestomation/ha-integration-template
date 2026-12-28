@@ -98,7 +98,7 @@ python3 ci/docs.py check
 ```
 
 > **Warning:** run the component tier and the Docker integration tier in separate pytest
-> runs. `pytest-homeassistant-custom-component` pulls in `pytest-socket`, which blocks
+> runs. `pytest-homeassistant` pulls in `pytest-socket`, which blocks
 > the real network that the Docker tier needs.
 
 ## Blocking-call and log gates
