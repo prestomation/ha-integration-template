@@ -136,5 +136,5 @@ bash ci/test-mutation-frontend.sh          # Stryker, changed line ranges only
 
 - The `open-work` skill only reports open work, sorted by who must act next.
 - The `preview-comment` skill drafts the note that tells a reporter a preview build is
-  ready. It posts the note only after the maintainer approves the exact text.
+  ready. The maintainer posts the note.
 - The `ux-review` skill reviews a surface of the running panel against a brief.
