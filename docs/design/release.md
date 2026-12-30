@@ -6,7 +6,7 @@ implements:
   - .github/workflows/release.yml
   - .github/workflows/docs-deploy.yml
 related: [architecture]
-source_hash: 107d944ce375
+source_hash: 906196f66a56
 ---
 
 # Release and issue notices
