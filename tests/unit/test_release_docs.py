@@ -238,10 +238,9 @@ def _beta_without_docs() -> str:
         "**Fixed in Example Integration v0.2.0b1**, out now as a beta.\n"
         "\n> **Lead.** (Fixes #4)\n"
         "\n"
-        "To try it before it ships to everyone, turn on **Show beta versions** for "
-        "Example Integration in HACS and update. This issue stays open until the fix "
-        "reaches "
-        "a stable release.\n\n"
+        "To try it before it ships to everyone, open Example Integration in Home "
+        "Assistant Marketplace, turn on **Include pre-releases** in the ⋮ menu and "
+        "update. This issue stays open until the fix reaches a stable release.\n\n"
         f"[Release notes]({RELEASE})"
     )
 
@@ -264,7 +263,7 @@ class TestComment:
         assert _mod.render_comment(self.entry, "0.2.0", False, url) == (
             "<!-- example-release v0.2.0 -->\n"
             "**Shipped in Example Integration v0.2.0.** "
-            "Update through HACS to get it.\n"
+            "Update in Home Assistant Marketplace to get it.\n"
             "\n> **Lead.** (Fixes #4)\n"
             "\n"
             "Closing this out. If you still run into it after updating, reopen the "
