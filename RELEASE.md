@@ -92,8 +92,8 @@ issue (it fills in the **Development** panel) and does not close it. Keep writin
 The `notify-issues` job in `release.yml` reads the shipped version's `## [X.Y.Z]`
 CHANGELOG section and finds every `(Fixes #N)`. For each one:
 
-- **On a beta**, it comments that the fix is ready to test, with the "Show beta
-  versions" steps. The issue stays **open**.
+- **On a beta**, it comments that the fix is ready to test, with the "Include
+  pre-releases" steps. The issue stays **open**.
 - **On a stable**, it comments that the fix shipped, quotes the changelog bullet, and
   closes the issue as `completed`.
 
@@ -141,13 +141,13 @@ python3 ci/release-issues.py --version 0.1.0 --comments --prerelease false \
 
 Betas use the same flow. Only the version string is different. Use a PEP 440
 pre-release suffix: `bN` (beta), `aN` (alpha), or `rcN`, for example `0.2.0b1`.
-`release.yml` finds the suffix and publishes a **pre-release**. HACS offers it only to
-users who turn on "Show beta versions". Cut the final `0.2.0`, with its own
+`release.yml` finds the suffix and publishes a **pre-release**. Marketplace offers it
+only to users who turn on **Include pre-releases**. Cut the final `0.2.0`, with its own
 `## [0.2.0]` section, when it is ready.
 
 ## Preview releases
 
-A preview release lets a tester install a PR's build through HACS before the merge. It
+A preview release lets a tester install a PR's build through Marketplace before the merge. It
 does not bump the version or cut a real release. `preview-release.yml` does the work.
 
 - **Trigger.** Add the **`preview-release`** label to the PR. Only users with write
@@ -165,8 +165,8 @@ does not bump the version or cut a real release. `preview-release.yml` does the 
 - **Build.** It runs `ci/build-panel.sh` and `ci/build-zip.sh`, as `release.yml` does.
   It then publishes a GitHub pre-release with tag `vX.Y.Z.dev<pr>` and `example_integration.zip`
   attached, and posts a sticky PR comment with the install steps.
-- **Install.** In HACS, open *Example Integration* → ⋮ → **Redownload**, turn on **Show beta
-  versions**, and select `X.Y.Z.dev<pr>`. HACS can need a refresh to show it. As an
+- **Install.** In Home Assistant Marketplace, open *Example Integration* → ⋮ → **Include
+  pre-releases**, then ⋮ → **Install another version**, and install `X.Y.Z.dev<pr>`. As an
   alternative, unzip `example_integration.zip` from the release into
   `config/custom_components/example_integration/`.
 - **Cleanup.** Each push deletes the previous preview release and tag first. When the PR

@@ -341,13 +341,14 @@ def render_comment(
             f"{marker}\n**Fixed in Example Integration v{version}**, "
             "out now as a beta.\n"
             f"{quote}{section_lines}\n"
-            "To try it before it ships to everyone, turn on **Show beta versions** "
-            "for Example Integration in HACS and update. This issue stays open until "
-            f"the fix reaches a stable release.{notes}"
+            "To try it before it ships to everyone, open Example Integration in Home "
+            "Assistant Marketplace, turn on **Include pre-releases** in the ⋮ menu and "
+            "update. This issue stays open until the fix reaches a stable release."
+            f"{notes}"
         )
     return (
         f"{marker}\n**Shipped in Example Integration v{version}.** "
-        "Update through HACS to get it.\n"
+        "Update in Home Assistant Marketplace to get it.\n"
         f"{quote}{section_lines}\n"
         "Closing this out. If you still run into it after updating, reopen the issue "
         f"or leave a comment and it'll be picked back up.{notes}"

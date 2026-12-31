@@ -1,13 +1,16 @@
 # Installation
 
-Install Example Integration through HACS, or copy it into your configuration by hand.
+Install Example Integration through Home Assistant Marketplace, or copy it into your
+configuration by hand.
 
-## Install with HACS
+## Install with Marketplace
 
-1. In HACS, open the menu and select **Custom repositories**.
-2. Add the repository URL with the type **Integration**.
-3. Find **Example Integration** in HACS and select **Download**.
+1. Go to **Settings** > **Marketplace**.
+2. Add the repository URL as a custom repository of the type **Integration**.
+3. Find **Example Integration** and install it.
 4. Restart Home Assistant.
+
+With Home Assistant before 2026.11, install it with [HACS](https://hacs.xyz/).
 
 ## Install by hand
 
@@ -26,5 +29,6 @@ the card shows in the card picker of each dashboard.
 
 ## Beta versions
 
-A beta version is a GitHub pre-release. To install one, open the integration in HACS,
-turn on **Show beta versions**, then download the version.
+A beta version is a GitHub pre-release. To install one, open the integration in Marketplace.
+In the ⋮ menu, turn on **Include pre-releases**. Then select **Install another version** in
+the same menu.
