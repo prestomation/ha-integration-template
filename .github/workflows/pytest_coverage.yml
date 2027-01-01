@@ -5,9 +5,11 @@ name: pytest and coverage
 # Coverage is a *signal*, not a gate — the gate is mutation.yml, which asks the
 # harder question of whether a test would have failed had the line been wrong.
 #
-# Split across two workflows on purpose: this one runs with the PR's own (untrusted)
-# code and only uploads an artifact; post_coverage_to_pr.yml runs from the base
-# branch with write permissions and posts it. See
+# The `tests` job runs PR code, so it never gets `contents: write`. It posts the comment
+# of a PR from this repository. A PR from a fork gets a read-only token, so the job
+# uploads the comment text, and post_coverage_to_pr.yml posts it from the base branch.
+# Only `coverage-data` gets `contents: write`. It runs on a push to main or a dispatch,
+# and it runs no test code. See
 # https://securitylab.github.com/research/github-actions-preventing-pwn-requests/
 
 on:
@@ -17,23 +19,18 @@ on:
   pull_request:
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 jobs:
   tests:
     name: pytest and coverage report
     if: ${{ !(github.event_name == 'pull_request' && ( contains(github.event.pull_request.labels.*.name, 'dependencies') || github.event.pull_request.user.type == 'Bot' )) }}
     runs-on: ubuntu-latest
-    # Without a limit, a hung run keeps the queue below closed for 6 hours.
     timeout-minutes: 20
-    # A run that is not for a PR pushes to the coverage data branch. 2 pushes at the same
-    # time make the second one fail, so these runs wait for each other. `queue: max` keeps
-    # each waiting run, where the default cancels the older one. A PR run has its own group.
-    concurrency:
-      group: coverage-data-${{ github.event_name == 'pull_request' && github.run_id || 'push' }}
-      cancel-in-progress: false
-      queue: max
     permissions:
-      pull-requests: write
-      contents: write
+      contents: read
+      pull-requests: write  # the coverage comment on a same-repo PR
 
     steps:
       - name: Checkout Repository
@@ -78,6 +75,7 @@ jobs:
             --cov-report=term-missing
 
       - name: "Generate coverage Comment (and possibly Post to PR)"
+        if: github.event_name == 'pull_request'
         id: coverage_comment
         uses: py-cov-action/python-coverage-comment-action@50d15ff8768f6d897b04e5a0805bd1a98f7096c4 # v3
         with:
@@ -92,3 +90,46 @@ jobs:
           name: python-coverage-comment-action
           path: python-coverage-comment-action.txt
           retention-days: 1
+
+      - name: Store the coverage data for the coverage-data job
+        if: github.event_name != 'pull_request'
+        uses: actions/upload-artifact@v7
+        with:
+          name: coverage-data
+          path: .coverage
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 1
+
+  # The coverage action writes the coverage data and the badge to its data branch. That
+  # needs `contents: write`, so it runs here. This job reads the `.coverage` file only.
+  coverage-data:
+    name: Store coverage data
+    needs: tests
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    # 2 pushes to the data branch at the same time make the second one fail, so these jobs
+    # wait for each other. `queue: max` keeps each waiting job. The default keeps 1 and
+    # cancels the older one.
+    concurrency:
+      group: coverage-data
+      cancel-in-progress: false
+      queue: max
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v7
+
+      - name: Download the coverage data
+        uses: actions/download-artifact@v8
+        with:
+          name: coverage-data
+
+      - name: Update the coverage data branch
+        uses: py-cov-action/python-coverage-comment-action@50d15ff8768f6d897b04e5a0805bd1a98f7096c4 # v3
+        with:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          MINIMUM_GREEN: 90
+          MINIMUM_ORANGE: 70

@@ -36,8 +36,9 @@ summary: What each CI workflow gates, the mutation and typing gates, vale, and h
 - **Each workflow sets `permissions: contents: read` at the top.** A job that needs more
   asks for it in its own block. A job with no block gets the repository default token,
   so `test_ci_action_pins.py` counts it as a write job and requires pinned actions.
-- `pytest_coverage.yml` runs the PR's code with no write token. `post_coverage_to_pr.yml`
-  runs from the base branch on `workflow_run` and never checks the PR out.
+- In `pytest_coverage.yml`, the `tests` job runs the PR's code and can write only PR
+  comments. The `coverage-data` job pushes the coverage data, and never runs on a PR.
+  `post_coverage_to_pr.yml` runs from the base branch and never checks the PR out.
 - A Dependabot PR waits for a review like any other PR. No workflow merges it.
 - `ci/setup-ci-deps.sh` installs every CI dependency (Python into `.venv`, npm, vale,
   ffmpeg, Docker, Chromium). It is idempotent and safe to run again; `FORCE=1` reinstalls

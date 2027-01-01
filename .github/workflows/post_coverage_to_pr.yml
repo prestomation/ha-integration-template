@@ -1,8 +1,8 @@
 name: Post coverage Comment to PR
 
 # The privileged half of the coverage pair. It runs from the base branch on
-# `workflow_run`, so it has the write token the PR-triggered half deliberately does
-# not — and it never checks out the PR's code.
+# `workflow_run`, so it can post the comment of a PR from a fork, whose own run has a
+# read-only token. It never checks out the PR's code.
 
 on:
   workflow_run:
