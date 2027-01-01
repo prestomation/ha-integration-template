@@ -22,6 +22,15 @@ jobs:
     name: pytest and coverage report
     if: ${{ !(github.event_name == 'pull_request' && ( contains(github.event.pull_request.labels.*.name, 'dependencies') || github.event.pull_request.user.type == 'Bot' )) }}
     runs-on: ubuntu-latest
+    # Without a limit, a hung run keeps the queue below closed for 6 hours.
+    timeout-minutes: 20
+    # A run that is not for a PR pushes to the coverage data branch. 2 pushes at the same
+    # time make the second one fail, so these runs wait for each other. `queue: max` keeps
+    # each waiting run, where the default cancels the older one. A PR run has its own group.
+    concurrency:
+      group: coverage-data-${{ github.event_name == 'pull_request' && github.run_id || 'push' }}
+      cancel-in-progress: false
+      queue: max
     permissions:
       pull-requests: write
       contents: write
